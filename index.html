@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Create and sign petitions on Hodgson Petitions.">
+  <title>Hodgson Petitions</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#" aria-label="Hodgson Petitions home">Hodgson <span>Petitions</span></a>
+      <button class="button button-dark" id="open-create">Create petition</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="intro">
+      <p class="eyebrow">MAKE YOUR VOICE HEARD</p>
+      <h1>Petitions</h1>
+      <p>Start a petition, support an idea, and see what people care about.</p>
+    </section>
+
+    <section class="toolbar" aria-label="Petition search">
+      <div class="search-wrap">
+        <input id="search" type="search" placeholder="Search petitions..." aria-label="Search petitions">
+      </div>
+      <span id="petition-count" class="muted">Loading petitions...</span>
+    </section>
+
+    <section id="petition-list" class="petition-list" aria-live="polite">
+      <div class="empty-state">Loading petitions...</div>
+    </section>
+    <p class="site-note">Please be respectful. Only create petitions you genuinely support.</p>
+  </main>
+
+  <div class="modal-backdrop hidden" id="create-modal" role="dialog" aria-modal="true" aria-labelledby="create-heading">
+    <div class="modal">
+      <div class="modal-heading">
+        <div><p class="eyebrow">NEW PETITION</p><h2 id="create-heading">Create a petition</h2></div>
+        <button class="close-button" data-close="create-modal" aria-label="Close">×</button>
+      </div>
+      <form id="create-form">
+        <div class="form-grid">
+          <label>First name<input name="firstName" autocomplete="given-name" required maxlength="40"></label>
+          <label>Last name<input name="lastName" autocomplete="family-name" required maxlength="40"></label>
+          <label>Form<input name="form" required maxlength="20" placeholder="e.g. 8A"></label>
+          <label>Set<input name="set" required maxlength="20" placeholder="e.g. 2"></label>
+        </div>
+        <label>Petition title<input name="title" required maxlength="100" placeholder="What do you want to change?"></label>
+        <label>Description<textarea name="description" required maxlength="1200" rows="5" placeholder="Explain why this petition matters..."></textarea></label>
+        <p class="form-note">Your name and school details will be saved with the petition.</p>
+        <button class="button button-dark button-full" type="submit">Publish petition</button>
+        <p class="form-error" id="create-error"></p>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="sign-modal" role="dialog" aria-modal="true" aria-labelledby="sign-heading">
+    <div class="modal">
+      <div class="modal-heading">
+        <div><p class="eyebrow">ADD YOUR SUPPORT</p><h2 id="sign-heading">Sign this petition</h2></div>
+        <button class="close-button" data-close="sign-modal" aria-label="Close">×</button>
+      </div>
+      <p id="sign-petition-title" class="signing-title"></p>
+      <form id="sign-form">
+        <label>First name<input name="firstName" autocomplete="given-name" required maxlength="40"></label>
+        <label>Last name<input name="lastName" autocomplete="family-name" required maxlength="40"></label>
+        <div class="form-grid">
+          <label>Form<input name="form" required maxlength="20" placeholder="e.g. 8A"></label>
+          <label>Set<input name="set" required maxlength="20" placeholder="e.g. 2"></label>
+        </div>
+        <p class="form-note">Your name and school details will be saved as a signature. You can only sign each petition once from this browser profile.</p>
+        <button class="button button-dark button-full" type="submit">Sign petition</button>
+        <p class="form-error" id="sign-error"></p>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <footer><span>Hodgson Petitions</span><span>Have your say.</span></footer>
+  <script src="app.js"></script>
+</body>
+</html>

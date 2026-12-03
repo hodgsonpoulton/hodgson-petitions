@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    match /petitions/{petitionId} {
+      // Petition listings are public to signed-in anonymous users.
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && request.resource.data.creatorUid == request.auth.uid
+        && request.resource.data.creatorName is string
+        && request.resource.data.creatorForm is string
+        && request.resource.data.creatorSet is string
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 100
+        && request.resource.data.description is string
+        && request.resource.data.description.size() > 0
+        && request.resource.data.description.size() <= 1200
+        && request.resource.data.signatureCount == 0;
+
+      // Only allow the signature counter to change by exactly +1.
+      // The client transaction also creates the caller's signature document.
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['signatureCount'])
+        && request.resource.data.signatureCount == resource.data.signatureCount + 1;
+
+      allow delete: if signedIn()
+        && resource.data.creatorUid == request.auth.uid;
+
+      match /signatures/{userId} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && userId == request.auth.uid
+          && request.resource.data.signerUid == request.auth.uid
+          && request.resource.data.fullName is string
+          && request.resource.data.form is string
+          && request.resource.data.set is string;
+        allow update, delete: if false;
+      }
+    }
+  }
+}
